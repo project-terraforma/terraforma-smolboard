@@ -139,6 +139,24 @@ function rgbaFromHex(hex, alpha) {
   return `rgba(${value >> 16}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+  })[character]);
+}
+
+function modelProfileUrl(name) {
+  const url = new URL("model.html", SITE_BASE);
+  url.searchParams.set("model", name);
+  const data = new URLSearchParams(window.location.search).get("data");
+  if (data) url.searchParams.set("data", data);
+  return url.href;
+}
+
+function modelLink(name) {
+  return `<a class="model-link" href="${escapeHtml(modelProfileUrl(name))}">${escapeHtml(name)}</a>`;
+}
+
 async function loadData() {
   // Add ?data=<file> to the URL to preview another data file, e.g. ?data=leaderboard_FAKE.json
   const dataFile = new URLSearchParams(window.location.search).get("data") || "leaderboard.json";
@@ -164,6 +182,10 @@ async function loadData() {
 
   if (document.getElementById("home-metric-charts")) {
     renderHome();
+  }
+
+  if (document.getElementById("model-profile")) {
+    renderModelProfile();
   }
 }
 
@@ -269,7 +291,7 @@ function renderTable() {
 
   tbody.innerHTML = rows.map((row) => `
     <tr>
-      ${columns.map((key) => `<td>${key === "model" ? row.model || "unknown" : formatValue(key, row[key])}</td>`).join("")}
+      ${columns.map((key) => `<td>${key === "model" && row.model ? modelLink(row.model) : escapeHtml(key === "model" ? "unknown" : formatValue(key, row[key]))}</td>`).join("")}
     </tr>
   `).join("");
 
@@ -299,7 +321,7 @@ function renderMetricLeaders(rows) {
         return `
           <article class="metric-leader-card">
             <p class="metric-leader-label">${METRIC_LABELS[metric]}</p>
-            <h3>${winner.model || "Unknown model"}</h3>
+            <h3>${winner.model ? modelLink(winner.model) : "Unknown model"}</h3>
             <strong>${value}${metric === "average_latency" ? " sec" : metric === "tokens_per_second" ? " tok/s" : ""}</strong>
             <p>${METRIC_DESCRIPTIONS[metric]}</p>
           </article>
@@ -316,10 +338,10 @@ function populateModelCheckboxes() {
   const uniqueModels = [...new Set(leaderboard.map((row) => row.model).filter(Boolean))];
   container.innerHTML = uniqueModels
     .map((name) => `
-      <label>
-        <input type="checkbox" class="model-checkbox" value="${name}">
-        ${name}
-      </label>
+      <div class="model-picker-item">
+        <input type="checkbox" class="model-checkbox" value="${escapeHtml(name)}" aria-label="Compare ${escapeHtml(name)}">
+        ${modelLink(name)}
+      </div>
     `)
     .join("");
 }
@@ -714,7 +736,7 @@ function renderMetricCharts() {
       if (b[sortMetric] == null) return -1;
       return (Number(a[sortMetric]) - Number(b[sortMetric])) * (sortMetric === "average_latency" ? 1 : -1);
     });
-  container.innerHTML = rows.map((row) => `<div class="metric-chart"><h3>${row.model}</h3><canvas data-model="${row.model}"></canvas></div>`).join("");
+  container.innerHTML = rows.map((row) => `<div class="metric-chart"><h3>${modelLink(row.model)}</h3><canvas data-model="${escapeHtml(row.model)}"></canvas></div>`).join("");
   container.querySelectorAll("canvas[data-model]").forEach((canvas, index) => {
     const row = rows.find((item) => item.model === canvas.dataset.model);
     createRadarChart(canvas, row, undefined, index, true);
@@ -771,28 +793,130 @@ function createRadarChart(canvas, row, values = radarValues(row), paletteIndex =
   }] }, options: { responsive: true, maintainAspectRatio: false, animation: { duration: 700, easing: "easeInOutCubic" },
     events: interactive ? ["mousemove", "mouseout", "click", "touchstart", "touchmove"] : [], interaction: interactive ? { mode: "nearest", intersect: false } : { mode: "none" },
     plugins: { legend: { display: false }, tooltip: { enabled: interactive, callbacks: { title: (items) => items[0]?.label || "Metric", label: (context) => ` ${formatRadarMetric(row, availableIndices[context.dataIndex])}` } } },
-    scales: { r: { min: 0, max: 1, beginAtZero: true, angleLines: { color: "#d9dce1" }, grid: { color: "#d9dce1" }, pointLabels: { color: "#474c56", font: chartFont(11) }, ticks: { display: false, stepSize: 0.2 } } } } });
+    scales: { r: { min: 0, max: 1, beginAtZero: true, angleLines: { color: "#d9dce1" }, grid: { color: "#d9dce1" }, pointLabels: { color: "#474c56", font: chartFont(canvas.closest(".profile-radar-card") ? 14 : 11) }, ticks: { display: false, stepSize: 0.2 } } } } });
 }
 
 function renderHome() {
   const chartContainer = document.getElementById("home-metric-charts");
   if (!chartContainer) return;
-  if (typeof Chart === "undefined") {
-    chartContainer.textContent = "Charts could not be loaded. Please check your connection and refresh.";
-    return;
-  }
   const metrics = ["f1", "tokens_per_second", "accuracy", "precision", "recall", "average_latency"];
   chartContainer.innerHTML = metrics.map((metric) => {
     const rows = leaderboard.filter((row) => row[metric] != null && Number.isFinite(Number(row[metric])))
       .sort((a, b) => (Number(a[metric]) - Number(b[metric])) * (metric === "average_latency" ? 1 : -1)).slice(0, 10);
     const id = metric === "tokens_per_second" ? "token-usage" : metric === "average_latency" ? "latency" : metric;
-    return `<article class="home-metric" id="${id}"><div class="chart-heading"><h3>${METRIC_LABELS[metric]}</h3><span>${metric === "average_latency" ? "Lower is better" : "Higher is better"}</span></div>${rows.length ? `<div class="home-chart-wrap" style="height: ${Math.max(150, rows.length * 32 + 35)}px"><canvas data-metric="${metric}"></canvas></div>` : '<p class="chart-no-data">No measurements available yet.</p>'}</article>`;
+    const max = Math.max(...rows.map((row) => Number(row[metric])), 0);
+    const bars = rows.map((row) => {
+      const value = Number(row[metric]);
+      const width = max > 0 ? Math.max(0, Math.min(100, value / max * 100)) : 0;
+      return `<div class="home-bar-row">${modelLink(row.model)}<div class="home-bar-track"><span class="home-bar" style="width: ${width}%"></span></div><span class="home-bar-value">${escapeHtml(formatValue(metric, value))}</span></div>`;
+    }).join("");
+    return `<article class="home-metric" id="${id}"><div class="chart-heading"><h3>${METRIC_LABELS[metric]}</h3><span>${metric === "average_latency" ? "Lower is better" : "Higher is better"}</span></div>${rows.length ? `<div class="home-bars" aria-label="${METRIC_LABELS[metric]} model rankings">${bars}</div>` : '<p class="chart-no-data">No measurements available yet.</p>'}</article>`;
   }).join("");
-  chartContainer.querySelectorAll("canvas").forEach((canvas) => {
-    const metric = canvas.dataset.metric;
-    const rows = leaderboard.filter((row) => row[metric] != null && Number.isFinite(Number(row[metric])))
-      .sort((a, b) => (Number(a[metric]) - Number(b[metric])) * (metric === "average_latency" ? 1 : -1)).slice(0, 10);
-    createBarChart(canvas, metric, rows);
+}
+
+const PROFILE_METRICS = [
+  "smolboard_score", "accuracy", "f1", "precision", "recall",
+  "acc_match", "acc_easy_negative", "acc_hard_negative",
+  "parse_failure_rate", "average_latency", "tokens_per_second",
+];
+const PROFILE_DETAILS = ["model_name", "dataset", "prompt", "n_pairs", "benchmark_date", "parameter_count", "parameter_bucket"];
+const PROFILE_LABELS = {
+  ...METRIC_LABELS,
+  model_name: "Model name",
+  dataset: "Dataset",
+  prompt: "Prompt",
+  n_pairs: "Pairs evaluated",
+  benchmark_date: "Benchmark date",
+  parameter_count: "Parameters",
+  parameter_bucket: "Parameter bucket",
+  parse_failure_rate: "Parse failure rate",
+  n: "Pairs",
+};
+
+function profileLabel(key) {
+  return PROFILE_LABELS[key] || CASE_LABELS[key] || key.replace(/_/g, " ").replace(/^./, (letter) => letter.toUpperCase());
+}
+
+function profileValue(key, value) {
+  if (value == null || value === "") return "Not available";
+  if (typeof value === "object") return JSON.stringify(value);
+  if ((key === "parameter_count" || key === "n_pairs" || key === "n") && typeof value === "number") {
+    return value.toLocaleString("en-US");
+  }
+  if (key === "average_latency") return `${value} seconds`;
+  if (key === "tokens_per_second") return `${value} tokens/second`;
+  return String(value);
+}
+
+function profileFields(entries) {
+  return `<dl class="profile-fields">${entries.map(([key, value]) => `
+    <div><dt>${escapeHtml(profileLabel(key))}</dt><dd>${escapeHtml(profileValue(key, value))}</dd></div>
+  `).join("")}</dl>`;
+}
+
+function renderModelProfile() {
+  const container = document.getElementById("model-profile");
+  if (!container) return;
+  const params = new URLSearchParams(window.location.search);
+  const name = params.get("model");
+  const leaderboardUrl = new URL("leaderboard.html", SITE_BASE);
+  if (params.get("data")) leaderboardUrl.searchParams.set("data", params.get("data"));
+  const backLink = escapeHtml(leaderboardUrl.href);
+  const rows = leaderboard.filter((row) => row.model === name);
+  if (!name || !rows.length) {
+    container.innerHTML = `<p class="eyebrow">Model profile</p><h1 class="page-title">Model not found</h1><p class="page-intro">${name ? `No benchmark results found for ${escapeHtml(name)} in this dataset.` : "Choose a model from the leaderboard or graphs page."}</p><a class="profile-back" href="${backLink}">View leaderboard →</a>`;
+    return;
+  }
+
+  document.title = `${name} | Terraforma SMOLBoard`;
+  container.innerHTML = `
+    <a class="profile-back" href="${backLink}">← Leaderboard</a>
+    <p class="eyebrow">Model profile</p>
+    <h1 class="page-title profile-title">${escapeHtml(name)}</h1>
+    ${rows.map((row, index) => {
+      const metricEntries = PROFILE_METRICS.map((key) => [key, row[key]]);
+      const detailEntries = PROFILE_DETAILS.filter((key) => key in row).map((key) => [key, row[key]]);
+      const extraEntries = Object.entries(row).filter(([key]) =>
+        key !== "model" && key !== "cases" && !PROFILE_METRICS.includes(key) && !PROFILE_DETAILS.includes(key)
+      );
+      const cases = Object.entries(row.cases || {});
+      return `<section class="profile-record">
+        ${rows.length > 1 ? `<h2 class="profile-record-title">Benchmark record ${index + 1}</h2>` : ""}
+        <div class="profile-overview">
+          <div class="profile-statistics">
+            <h2>Benchmark statistics</h2>
+            <p class="profile-note">Values are shown as recorded in the benchmark data.</p>
+            ${profileFields(metricEntries)}
+            <h2>Benchmark details</h2>
+            ${profileFields([...detailEntries, ...extraEntries])}
+          </div>
+          <div class="profile-radar-card">
+            <h2>Model performance</h2>
+            <p class="profile-note">Hover over points for measured values. Latency and token throughput are normalized across the dataset; unavailable metrics are omitted.</p>
+            <div class="profile-radar-wrap"><canvas id="profile-radar-${index}" role="img" aria-label="Radar chart for ${escapeHtml(name)}. Benchmark values are listed alongside this chart."></canvas></div>
+            <p class="profile-chart-status" id="profile-chart-status-${index}"></p>
+          </div>
+        </div>
+        <div class="profile-cases">
+          <h2>Case-level results</h2>
+          <p class="profile-note">Accuracy and pair counts for all available case tags, including small samples.</p>
+          ${cases.length ? `<div class="profile-case-grid">${cases.map(([key, value]) => `<article class="profile-case"><h3>${escapeHtml(profileLabel(key))}</h3>${profileFields(value && typeof value === "object" && !Array.isArray(value) ? Object.entries(value) : [["value", value]])}</article>`).join("")}</div>` : '<p class="profile-note">No case-level results available.</p>'}
+        </div>
+      </section>`;
+    }).join("")}
+  `;
+  rows.forEach((row, index) => {
+    const canvas = document.getElementById(`profile-radar-${index}`);
+    const status = document.getElementById(`profile-chart-status-${index}`);
+    if (typeof Chart === "undefined") {
+      canvas.hidden = true;
+      status.textContent = "The chart could not be loaded. Please check your connection and refresh.";
+    } else if (!["f1", "accuracy", "precision", "recall", "average_latency", "tokens_per_second"].some((key) => row[key] != null && Number.isFinite(Number(row[key])))) {
+      canvas.hidden = true;
+      status.textContent = "No radar chart measurements are available for this model.";
+    } else {
+      createRadarChart(canvas, row);
+    }
   });
 }
 
@@ -839,8 +963,8 @@ function attachEvents() {
   document.getElementById("metric-sort")?.addEventListener("change", renderMetricCharts);
   document.getElementById("model-search")?.addEventListener("input", (event) => {
     const query = event.target.value.trim().toLowerCase();
-    document.querySelectorAll("#model-checkboxes label").forEach((label) => {
-      label.hidden = !label.textContent.toLowerCase().includes(query);
+    document.querySelectorAll("#model-checkboxes .model-picker-item").forEach((item) => {
+      item.hidden = !item.textContent.toLowerCase().includes(query);
     });
   });
   [["select-all-models", true], ["clear-models", false]].forEach(([id, checked]) => {
@@ -857,7 +981,7 @@ setupModelForm();
 attachEvents();
 loadData().catch((error) => {
   console.error(error);
-  const container = document.getElementById("home-metric-charts") || document.getElementById("metric-charts") || document.getElementById("leaderboard-body");
+  const container = document.getElementById("model-profile") || document.getElementById("home-metric-charts") || document.getElementById("metric-charts") || document.getElementById("leaderboard-body");
   if (container) {
     if (container.tagName === "TBODY") {
       const row = container.insertRow();
