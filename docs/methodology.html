@@ -16,14 +16,29 @@
           <a class="tab is-active" href="methodology.html">Methodology</a>
           <a class="tab" href="compare.html">Graphs</a>
           <a class="tab" href="add-model.html">Model Submission</a>
-          <a class="tab" href="#paper">Paper</a>
         </nav>
       </header>
       <main class="about-page">
         <p class="eyebrow">Terraforma</p>
         <h1 class="hero-title">Methodology</h1>
         <h2>Geoconflation benchmark</h2>
-        <p>Models are evaluated on whether two geospatial records refer to the same place. Results are summarized with F1 score, accuracy, precision, recall, latency, and token usage.</p>
+        <p>Each test item is a pair of place records sampled from Overture Maps. The model answers MATCH if they're the same real-world place, or NO_MATCH if they're not. We report the SMOLBoard Score, F1 score, accuracy, precision and recall.</p>
+        <p>The model only sees six fields for each record: names, websites, socials, emails, phones and addresses. The prompt omits the dedicated ID, distance, category and brand fields.</p>
+        <h2>The Golden Dataset</h2>
+        <p>We built the pairs from a sample of about 10 million Overture Maps place records, from 8 data providers in 146 countries. Overture gives records of the same place the same ID, but that isn't always right. In an analysis of cross-provider pairs with the same ID, about a third were more than 5 km apart. We use IDs and distance to assign the binary match labels.</p>
+        <ul>
+          <li><strong>MATCH:</strong> same Overture ID and under 5 m apart. Same-ID pairs 5 m or more apart are left out. We picked 5 m after checking 100 pairs by hand.</li>
+          <li><strong>Hard NO_MATCH (nearby):</strong> different IDs, under 10 m apart, preferring the same category, such as two shops in one mall.</li>
+          <li><strong>Hard NO_MATCH (same brand):</strong> different IDs, same brand or name, 200 m to 50 km apart, preferring the same city, such as two branches of one chain.</li>
+          <li><strong>Easy NO_MATCH:</strong> different IDs, at least 1 km apart, preferring different categories.</li>
+        </ul>
+        <p>There are four sizes: micro (1,000 pairs), mini (3,000), small (10,000) and medium (50,000). Every size is half MATCH and half NO_MATCH, and the NO_MATCH half is 40% hard and 60% easy. Within each dataset size, each Overture ID appears in at most one pair. The sizes are sampled independently and may overlap. The generator uses fixed seeds and checks the pair counts, IDs and distance thresholds before saving.</p>
+        <h2>SMOLBoard Score</h2>
+        <p>SMOLBoard Score = 100 × (0.50 × match accuracy + 0.15 × easy-negative accuracy + 0.35 × hard-negative accuracy). Matches and non-matches each make up half the score, so always answering MATCH or always answering NO_MATCH earns 50 points. Random guessing averages 50 points. Hard negatives count more than easy ones because most models get the easy negatives right, so the hard ones are where models actually differ. Answers we can't read count as wrong.</p>
+        <h2>Case types</h2>
+        <p>For the current 1,000-pair leaderboard, a rule-based script tags cases such as same name with different addresses, name variants, non-Latin names, incomplete records, conflicting evidence, and different places at the same address. A pair can have more than one tag. About a third of pairs have at least one. We hand-checked 20 random pairs per tag, and 18 to 20 were correct for each. Use the "Show accuracy on" filter on the leaderboard to see accuracy for each case. The filter includes cases with at least 20 pairs.</p>
+        <h2>Current results</h2>
+        <p>The results on the site right now are early (beta) results from a 1,000-pair test run with the text prompt, run on October 17, 2026. We'll replace them with results on the full 50,000-pair set.</p>
         <h2>Metric handling</h2>
         <p>Higher-is-better metrics are plotted directly. Latency is normalized inversely for radar visualization while the original seconds value remains available in tooltips. Axes without measurements for any model are omitted; missing measurements for individual models are left blank rather than shown as zero.</p>
         <h2>Model profiles</h2>
