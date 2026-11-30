@@ -8,18 +8,21 @@ from typing import Any
 from .types import Prediction
 
 
+OUTPUT_CONTRACT_VERSION = "2"
+
 _LABEL_PATTERN = re.compile(
-    r"^(?:ANSWER\s*:\s*)?(MATCH|NO[\s_-]?MATCH)\s*[.!]?\s*$", re.IGNORECASE
+    r"(?:ANSWER\s*:\s*)?(MATCH|YES|NO(?:(?:\s*[_-])?\s*MATCH)?)(?:\s*[.!])?\s*"
+    r"(?:/{2,}|<\|im_|<\|/im|<\|im_end\|>|<\|im_end\|\|)?\s*",
+    re.IGNORECASE,
 )
 
 
 def parse_prediction(raw_output: Any) -> Prediction:
-    """Accept only a single standalone label and benign presentation formatting."""
+    """Accept one clear label with optional formatting or known output artifacts."""
     if not isinstance(raw_output, str):
         return Prediction.INVALID
     cleaned = raw_output.strip().strip('`"\'').strip()
     match = _LABEL_PATTERN.fullmatch(cleaned)
     if not match:
         return Prediction.INVALID
-    normalized = re.sub(r"[\s-]", "_", match.group(1).upper())
-    return Prediction.NO_MATCH if normalized == "NO_MATCH" else Prediction.MATCH
+    return Prediction.NO_MATCH if match.group(1).upper().startswith("NO") else Prediction.MATCH
