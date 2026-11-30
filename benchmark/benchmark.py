@@ -17,6 +17,7 @@ from smolboard_benchmark.adapters import create_adapter
 from smolboard_benchmark.config import fingerprint, get_named, load_config, resolve_workspace_path
 from smolboard_benchmark.datasets import ParquetConflationDataset
 from smolboard_benchmark.evaluator import run_evaluation
+from smolboard_benchmark.parsing import OUTPUT_CONTRACT_VERSION
 from smolboard_benchmark.prompts import load_prompt
 from smolboard_benchmark.results import FileResultWriter
 
@@ -53,6 +54,7 @@ def main() -> None:
     run_dir = result_root / run_id
     batch_size = args.batch_size or int(config["benchmark"]["evaluator_batch_size"])
     run_inputs = {
+        "output_contract_version": OUTPUT_CONTRACT_VERSION,
         "model": args.model,
         "model_config": model_config,
         "dataset": args.dataset,
@@ -70,12 +72,13 @@ def main() -> None:
         "started_at": _utc_now(),
         "run_fingerprint": run_fingerprint,
         "run_inputs": run_inputs,
-        "output_contract_version": "1",
+        "output_contract_version": OUTPUT_CONTRACT_VERSION,
     }
     writer = FileResultWriter(run_dir, manifest)
     adapter = create_adapter(args.model, model_config, adapter_config, config["generation"], allow_download=not args.no_download)
     run_metadata = {
         "run_id": run_id,
+        "output_contract_version": OUTPUT_CONTRACT_VERSION,
         "model_name": args.model,
         "model_identifier": model_config["model_id"],
         "model_display_name": model_config["display_name"],

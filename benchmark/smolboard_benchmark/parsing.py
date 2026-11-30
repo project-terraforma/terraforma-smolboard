@@ -8,8 +8,10 @@ from typing import Any
 from .types import Prediction
 
 
+OUTPUT_CONTRACT_VERSION = "2"
+
 _LABEL_PATTERN = re.compile(
-    r"(?:ANSWER\s*:\s*)?(MATCH|YES|NO(?:\s*[_-]?\s*MATCH)?)\s*[.!]?\s*"
+    r"(?:ANSWER\s*:\s*)?(MATCH|YES|NO(?:(?:\s*[_-])?\s*MATCH)?)(?:\s*[.!])?\s*"
     r"(?:/{2,}|<\|im_|<\|/im|<\|im_end\|>|<\|im_end\|\|)?\s*",
     re.IGNORECASE,
 )
