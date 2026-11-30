@@ -466,7 +466,7 @@ function renderHome() {
   const radar = document.getElementById("home-radar"); const chartContainer = document.getElementById("home-metric-charts");
   if (!radar || !chartContainer || typeof Chart === "undefined") return;
   const rows = [...leaderboard].sort((a, b) => Number(b.f1 || 0) - Number(a.f1 || 0));
-  const metrics = ["f1", "tokens_per_second", "accuracy", "precision", "recall", "average_latency"];
+  const metrics = ["smolboard_score", "f1", "accuracy", "precision", "recall"];
   chartContainer.innerHTML = metrics.map((metric) => `<article class="home-metric" id="${metric === "tokens_per_second" ? "token-usage" : metric === "average_latency" ? "latency" : metric}"><h3>${METRIC_LABELS[metric]}</h3><canvas></canvas></article>`).join("");
   chartContainer.querySelectorAll("canvas").forEach((canvas, index) => createBarChart(canvas, metrics[index], rows.slice(0, 5)));
   startRadarAnimation(createRadarChart(radar, rows[0], undefined, 0, false), radarValues(rows[0] || {}));
@@ -799,7 +799,7 @@ function createRadarChart(canvas, row, values = radarValues(row), paletteIndex =
 function renderHome() {
   const chartContainer = document.getElementById("home-metric-charts");
   if (!chartContainer) return;
-  const metrics = ["f1", "tokens_per_second", "accuracy", "precision", "recall", "average_latency"];
+  const metrics = ["smolboard_score", "f1", "accuracy", "precision", "recall"];
   chartContainer.innerHTML = metrics.map((metric) => {
     const rows = leaderboard.filter((row) => row[metric] != null && Number.isFinite(Number(row[metric])))
       .sort((a, b) => (Number(a[metric]) - Number(b[metric])) * (metric === "average_latency" ? 1 : -1)).slice(0, 10);
