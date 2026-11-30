@@ -25,7 +25,9 @@
         <h2>What is geoconflation?</h2>
         <p>Geoconflation is the process of combining multiple sources of geospatial data into one unified, accurate dataset for geographic information systems.</p>
         <h2>Our Mission</h2>
-        <p>Terraforma SMOLBoard creates a unique benchmarking system measuring LLM performance based on how accurately they can determine whether two different sets of geodata are referring to the same place or not.</p>
+        <p>Terraforma SMOLBoard creates a unique benchmarking system measuring how accurately small language models (under 20B parameters) can determine whether two different sets of geodata are referring to the same place or not.</p>
+        <h2>How we test models</h2>
+        <p>Every model takes the same test: pairs of real place records from Overture Maps, labeled from Overture IDs and measured distance rather than by an AI. Matches are records with the same ID less than 5 m apart. Non-matches include easy pairs (clearly different places) and hard pairs that look alike, such as two shops in the same mall or two branches of the same chain. See the <a href="methodology.html">methodology</a> for the full rules and how the SMOLBoard Score works.</p>
       </main>
     </div>
   </body>

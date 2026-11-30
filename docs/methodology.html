@@ -23,7 +23,23 @@
         <p class="eyebrow">Terraforma</p>
         <h1 class="hero-title">Methodology</h1>
         <h2>Geoconflation benchmark</h2>
-        <p>Models are evaluated on whether two geospatial records refer to the same place. Results are summarized with F1 score, accuracy, precision, recall, latency, and token usage.</p>
+        <p>Each test item is a pair of place records from different data providers. The model answers MATCH (the same real-world place) or NO_MATCH. Results are summarized with the SMOLBoard Score, F1 score, accuracy, precision and recall.</p>
+        <p>The model sees only six fields for each record: names, websites, socials, emails, phones and addresses. IDs, distances, categories and brands are hidden so the model can't use the labeling rules as shortcuts.</p>
+        <h2>The Golden Dataset</h2>
+        <p>Pairs are built from a sample of about 10 million Overture Maps place records from 8 data providers in 146 countries. Overture gives every record of the same real-world place the same ID, but a shared ID alone isn't proof: about a third of same-ID record pairs are more than 5 km apart. So every label comes from Overture IDs and measured distance, never from an AI model:</p>
+        <ul>
+          <li><strong>MATCH:</strong> same Overture ID and under 5 m apart. Same-ID pairs 5 m or more apart are left out. The 5 m cutoff was chosen by checking 100 pairs by hand.</li>
+          <li><strong>Hard NO_MATCH (nearby):</strong> different IDs, under 10 m apart, preferring the same category, such as two shops in one mall.</li>
+          <li><strong>Hard NO_MATCH (same brand):</strong> different IDs, same brand or name, 200 m to 50 km apart, preferring the same city, such as two branches of one chain.</li>
+          <li><strong>Easy NO_MATCH:</strong> different IDs, at least 1 km apart, preferring different categories.</li>
+        </ul>
+        <p>The dataset comes in four sizes: micro (1,000 pairs), mini (3,000), small (10,000) and medium (50,000). Every size is half MATCH and half NO_MATCH; the NO_MATCH half is 40% hard and 60% easy. No place appears in more than one pair, a fixed random seed makes every file reproducible, and the generator checks all of these rules before saving.</p>
+        <h2>SMOLBoard Score</h2>
+        <p>SMOLBoard Score = 100 × (0.50 × match accuracy + 0.15 × easy-negative accuracy + 0.35 × hard-negative accuracy). Matches and non-matches each count for half, so a model that always answers MATCH, always answers NO_MATCH, or guesses scores 50: no better than a coin flip. Hard negatives weigh more than easy ones because almost every model gets easy negatives right, while hard negatives are where models differ. Unreadable answers count as wrong.</p>
+        <h2>Case types</h2>
+        <p>A rule-based script tags each pair by what makes it hard: same name but different address, name variants and typos, non-Latin names, incomplete records, and different places at the same address. A pair can have several tags, and about a third of pairs have at least one. Hand checks of 20 random pairs per tag found 18 to 20 correct. The leaderboard's "Show accuracy on" filter reports accuracy for each case; cases with fewer than 20 pairs are hidden.</p>
+        <h2>Current results</h2>
+        <p>The results shown now are initial (beta) results from a 1,000-pair test run with the text prompt (October 17, 2026). Results on the full 50,000-pair set will replace them.</p>
         <h2>Metric handling</h2>
         <p>Higher-is-better metrics are plotted directly. Latency is normalized inversely for radar visualization while the original seconds value remains available in tooltips. Axes without measurements for any model are omitted; missing measurements for individual models are left blank rather than shown as zero.</p>
         <h2>Model profiles</h2>
