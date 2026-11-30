@@ -1,0 +1,75 @@
+{
+  "run_id": "ibm-granite-granite-3-1-2b-instruct-typed-text-full",
+  "started_at": "2026-11-28T16:44:02.515227+00:00",
+  "run_fingerprint": "668ba8bffa02271677245e172c1f9b0903a2fe6f50aaf1f58b3435a6416a2795",
+  "run_inputs": {
+    "model": "hf.co/bartowski/granite-3.1-2b-instruct-GGUF:Q4_K_M",
+    "model_config": {
+      "adapter": "ollama",
+      "model_id": "ibm-granite/granite-3.1-2b-instruct",
+      "display_name": "ibm-granite/granite-3.1-2b-instruct",
+      "revision": "a5d96abf327820a4f87cade520cbd6091b05db3ce34469d62b31b9a8f8f5f622",
+      "weights_sha256": "774269c82fde2720ea18dcf457fb5bd028fe096139a0735f4ad59c0a270cfc9c",
+      "gguf_source": {
+        "model": "ibm-granite/granite-3.1-2b-instruct",
+        "repo": "bartowski/granite-3.1-2b-instruct-GGUF",
+        "revision": "e47b8b46c04cede00f9e19d5a846551b14b2efce",
+        "file": "granite-3.1-2b-instruct-Q4_K_M.gguf",
+        "tag": "hf.co/bartowski/granite-3.1-2b-instruct-GGUF:Q4_K_M"
+      },
+      "quantization": "Q4_K_M",
+      "supports_thinking": false
+    },
+    "dataset": "medium_pairs_typed",
+    "dataset_manifest": {
+      "dataset_name": "medium_pairs_typed",
+      "dataset_path": "/home/austin/smolboard-nov27/datasets/geo/medium_pairs_typed.parquet",
+      "dataset_sha256": "324f7c2bd1bc7aaba1cadd1be7a9ea3c15f3069b1cd35e8e348af28bf6d6b4e6",
+      "dataset_version": "sha256:324f7c2bd1bc",
+      "dataset_split": null,
+      "total_examples": 50000,
+      "class_counts": {
+        "MATCH": 25000,
+        "NO_MATCH": 25000
+      },
+      "label_mapping": {
+        "1": "MATCH",
+        "0": "NO_MATCH"
+      },
+      "example_id_definition": "zero-padded original Parquet row index",
+      "metadata_columns": {
+        "source_record_id": "left_id",
+        "base_record_id": "right_id",
+        "pair_type": "pair_type",
+        "llm_pair_type": "llm_pair_type"
+      }
+    },
+    "prompt": {
+      "name": "text",
+      "version": "1",
+      "sha256": "e320af6321245cca1a0dfbd9097757e2e6ae774d21ebe6dadaae08a8b8a235f0",
+      "record_format": "text"
+    },
+    "generation": {
+      "temperature": 0.0,
+      "top_p": 1.0,
+      "max_tokens": 8,
+      "seed": 42,
+      "stop": [
+        "\n"
+      ]
+    },
+    "adapter": {
+      "backend": "ollama",
+      "backend_version": "0.32.6",
+      "context_size": 4096,
+      "parallel_slots": 1
+    },
+    "limit": null,
+    "evaluator_batch_size": 16,
+    "seed": 42
+  },
+  "output_contract_version": "1",
+  "status": "completed",
+  "completed_at": "2026-11-28T19:27:16.579508+00:00"
+}

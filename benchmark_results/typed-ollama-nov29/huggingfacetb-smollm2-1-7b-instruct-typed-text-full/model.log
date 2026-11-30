@@ -1,0 +1,7 @@
+backend: ollama
+backend_version: 0.32.6
+context_length: 4096
+model_size_bytes: 1922050293
+quantization: Q4_K_M
+size_vram_bytes: 1922050293
+warmup_seconds: 0.8233923179795966

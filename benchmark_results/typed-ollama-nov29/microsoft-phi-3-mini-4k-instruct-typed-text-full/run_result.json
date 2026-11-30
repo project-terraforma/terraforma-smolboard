@@ -1,0 +1,107 @@
+{
+  "run_id": "microsoft-phi-3-mini-4k-instruct-typed-text-full",
+  "model_name": "hf.co/legraphista/Phi-3-mini-4k-instruct-update2024_07_03-IMat-GGUF:Q8_0",
+  "model_identifier": "microsoft/Phi-3-mini-4k-instruct",
+  "model_display_name": "microsoft/Phi-3-mini-4k-instruct",
+  "model_revision": "216e49a846b60ab271fd91d6493c09df1359ed51bdbe1d40a96786c3f15ceea9",
+  "model_parameter_count": null,
+  "dataset": {
+    "dataset_name": "medium_pairs_typed",
+    "dataset_path": "/home/austin/smolboard-nov27/datasets/geo/medium_pairs_typed.parquet",
+    "dataset_sha256": "324f7c2bd1bc7aaba1cadd1be7a9ea3c15f3069b1cd35e8e348af28bf6d6b4e6",
+    "dataset_version": "sha256:324f7c2bd1bc",
+    "dataset_split": null,
+    "total_examples": 50000,
+    "class_counts": {
+      "MATCH": 25000,
+      "NO_MATCH": 25000
+    },
+    "label_mapping": {
+      "1": "MATCH",
+      "0": "NO_MATCH"
+    },
+    "example_id_definition": "zero-padded original Parquet row index",
+    "metadata_columns": {
+      "source_record_id": "left_id",
+      "base_record_id": "right_id",
+      "pair_type": "pair_type",
+      "llm_pair_type": "llm_pair_type"
+    }
+  },
+  "prompt": {
+    "name": "text",
+    "version": "1",
+    "sha256": "e320af6321245cca1a0dfbd9097757e2e6ae774d21ebe6dadaae08a8b8a235f0",
+    "record_format": "text"
+  },
+  "generation": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "max_tokens": 8,
+    "seed": 42,
+    "stop": [
+      "\n"
+    ]
+  },
+  "seed": 42,
+  "run_fingerprint": "9dc23f983bc1c6cf4b5bf918967360fe927f97d9c63c52eb0d95512c75d38466",
+  "hardware": {
+    "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.43",
+    "python_architecture": "64bit",
+    "cpu_count_logical": 32,
+    "system_ram_total_mib": 125780.8828125,
+    "gpus": null
+  },
+  "software": {
+    "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+    "pandas": "3.0.5",
+    "pyarrow": "25.0.1",
+    "httpx": "0.28.1",
+    "pyyaml": "6.0.3"
+  },
+  "git": {
+    "commit": "3a41294",
+    "dirty": true,
+    "text_prompt_and_cli_commit": "553446e9e56f3aa9feb430ee7a304b077571fee0",
+    "adapter": "local Ollama adapter"
+  },
+  "completed_at": "2026-11-28T08:29:30.822735+00:00",
+  "resumed_examples": 0,
+  "partial_run": false,
+  "leaderboard_eligible": true,
+  "metrics": {
+    "total_examples": 50000,
+    "accuracy": 0.8148,
+    "precision": 0.7413222126824481,
+    "recall": 0.96704,
+    "f1": 0.8392695966118169,
+    "true_positives": 24176,
+    "true_negatives": 16564,
+    "false_positives": 8436,
+    "false_negatives": 824,
+    "invalid_count": 502,
+    "invalid_rate": 0.01004,
+    "request_error_count": 0,
+    "inference_runtime_seconds": 14819.099991208059,
+    "total_runtime_seconds": 14820.399784346926,
+    "average_latency_seconds": 0.29621639233373803,
+    "median_latency_seconds": 0.29340396844781935,
+    "p95_latency_seconds": 0.3466099639132153,
+    "examples_per_second": 3.374024065541377,
+    "total_input_tokens": 19821948,
+    "total_output_tokens": 186420,
+    "total_tokens": 20008368,
+    "tokens_per_second": 1350.17430288416,
+    "malformed_scoring_policy": "INVALID predictions count as errors: MATCH truth -> FN; NO_MATCH truth -> FP.",
+    "estimated_compute_cost_usd": null,
+    "compute_cost_note": "Unsupported for local inference without a configured, auditable cost model.",
+    "subset_metrics": {},
+    "backend": "ollama",
+    "backend_version": "0.32.6",
+    "warmup_seconds": 1.295435977051966,
+    "model_size_bytes": 5629353656,
+    "size_vram_bytes": 5629353656,
+    "context_length": 4096,
+    "quantization": "Q8_0"
+  }
+}
